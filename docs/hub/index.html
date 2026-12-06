@@ -7,17 +7,10 @@
   <meta name="description" content="Онлайн-консультація, індивідуальна реабілітація та програми вправ від фізичного терапевта Богдана Латиша.">
   <meta name="theme-color" content="#102F3A">
   <link rel="preload" href="./assets/bogdan-hero.webp" as="image">
-  <link rel="stylesheet" href="./styles.css?v=hub-analytics-1">
+  <link rel="stylesheet" href="./styles.css?v=hub-analytics-2">
 </head>
 <body>
   <main class="hub-shell">
-  <aside class="analytics-choice" data-analytics-notice hidden aria-label="Налаштування аналітики">
-    <p><strong>Дозволити аналітику?</strong> Google Analytics рахує перегляди цієї сторінки та переходи за її посиланнями. Без згоди аналітика Hub не завантажується.</p>
-    <div class="analytics-choice__actions">
-      <button type="button" data-analytics-allow>Дозволити</button>
-      <button type="button" data-analytics-deny>Не дозволяти</button>
-    </div>
-  </aside>
 
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
@@ -29,7 +22,7 @@
 
       <div class="hero__content">
         <p class="eyebrow">Фізичний терапевт · онлайн</p>
-        <h1 id="hero-title">Богдан Латиш</h1>
+        <h1 tabindex="-1" id="hero-title">Богдан Латиш</h1>
         <p class="hero__lead">Допомагаю повернутися до руху та навантажень після травм, операцій і при тривалому болю.</p>
         <div class="hero__trust">
           <span>10+ років практики</span>
@@ -145,6 +138,14 @@
     </footer>
   </main>
 
-  <script src="./script.js?v=hub-analytics-1" defer></script>
+  <aside class="analytics-choice" data-analytics-notice hidden aria-label="Налаштування аналітики">
+    <p><strong>Дозволити аналітику?</strong> Google Analytics рахує перегляди цієї сторінки та переходи за її посиланнями. Без згоди аналітика Hub не завантажується.</p>
+    <div class="analytics-choice__actions">
+      <button type="button" data-analytics-allow>Дозволити</button>
+      <button type="button" data-analytics-deny>Не дозволяти</button>
+    </div>
+  </aside>
+
+  <script src="./script.js?v=hub-analytics-2" defer></script>
 </body>
 </html>

@@ -72,18 +72,37 @@ function remember(value) {
 let choice;
 try { choice = localStorage.getItem(choiceKey); } catch (_) { /* Default is off. */ }
 if (notice && settings && /^GTM-[A-Z0-9]{5,12}$/.test(hubContainer)) {
+  const root = document.documentElement;
+  let openedFromSettings = false;
+  function setNoticeVisibility(visible) {
+    notice.hidden = !visible;
+    if (root?.style) {
+      root.style.setProperty('--analytics-clearance', visible
+        ? 'calc(' + Math.ceil(notice.getBoundingClientRect().height) + 'px + max(12px, env(safe-area-inset-bottom, 0px)) + 10px)'
+        : '0px');
+    }
+  }
+  function dismissNotice() {
+    setNoticeVisibility(false);
+    const nextFocus = openedFromSettings ? settings : document.querySelector('h1');
+    openedFromSettings = false;
+    nextFocus?.focus({preventScroll: true});
+  }
   settings.hidden = false;
-  notice.hidden = choice === 'yes' || choice === 'no';
+  setNoticeVisibility(choice !== 'yes' && choice !== 'no');
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => { if (!notice.hidden) setNoticeVisibility(true); }).observe(notice);
+  }
   if (choice === 'yes') startMeasurement(hubContainer);
   settings.addEventListener('click', () => {
-    notice.hidden = false;
-    notice.querySelector('button').focus();
+    openedFromSettings = true;
+    setNoticeVisibility(true);
+    notice.querySelector('button').focus({preventScroll: true});
   });
   notice.querySelector('[data-analytics-allow]').addEventListener('click', () => {
     remember('yes');
     startMeasurement(hubContainer);
-    notice.hidden = true;
-    settings.focus();
+    dismissNotice();
   });
   notice.querySelector('[data-analytics-deny]').addEventListener('click', () => {
     remember('no');
@@ -92,8 +111,7 @@ if (notice && settings && /^GTM-[A-Z0-9]{5,12}$/.test(hubContainer)) {
       queue('consent', 'update', {analytics_storage: 'denied'});
       window.location.reload();
     } else {
-      notice.hidden = true;
-      settings.focus();
+      dismissNotice();
     }
   });
 }
