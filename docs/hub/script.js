@@ -20,8 +20,8 @@ document.querySelectorAll('[data-link]').forEach((el) => {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Separate analytics-only GTM container. Empty until the Preview checks pass.
-const hubContainer = '';
+// Dedicated Hub analytics-only GTM, loaded only after explicit consent.
+const hubContainer = 'GTM-NCN3L5S7';
 const choiceKey = 'rehab-hub-analytics-v1';
 const notice = document.querySelector('[data-analytics-notice]');
 const settings = document.querySelector('[data-analytics-settings]');

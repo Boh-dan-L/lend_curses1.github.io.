@@ -6,7 +6,7 @@ function run(saved, active=true, uri='https://bogdancourse.pro/hub/?utm_source=t
  let onClick, reloads=0;
  const window={location:{href:uri,reload(){reloads++}}};
  const document={querySelectorAll:()=>[],getElementById:()=>({}),querySelector:s=>s==='[data-analytics-notice]'?notice:settings,addEventListener:(k,f)=>onClick=f,createElement:()=>({}),head:{append:t=>appended.push(t)}};
- vm.runInNewContext(active?raw.replace("const hubContainer = ''","const hubContainer = 'GTM-TEST123'"):raw,{window,document,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},URL});
+ vm.runInNewContext(raw.replace(/const hubContainer = '[^']*';/, "const hubContainer = '"+(active?'GTM-TEST123':'')+"';"),{window,document,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},URL});
  const click=key=>onClick({target:{closest:()=>({dataset:{link:key}})}});
  return {window,allow,deny,settings,notice,appended,click,saved:()=>saved,reloads:()=>reloads};
 }
