@@ -305,3 +305,35 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .help-card { margin: 15px 34px 38px; padding:30px; }
   .footer { padding-bottom:38px; }
 }
+
+/* The privacy choice is visible without scrolling and does not cover content. */
+.analytics-choice[hidden], .analytics-settings[hidden] { display: none; }
+.analytics-choice {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  color: var(--heading);
+}
+.analytics-choice p { margin: 0 0 10px; font-size: .9rem; line-height: 1.45; }
+.analytics-choice__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.analytics-choice button {
+  background: var(--card);
+  color: var(--heading);
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  padding: 8px 12px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.analytics-settings {
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 10px;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
