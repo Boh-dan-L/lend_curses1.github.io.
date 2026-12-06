@@ -305,3 +305,48 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .help-card { margin: 15px 34px 38px; padding:30px; }
   .footer { padding-bottom:38px; }
 }
+
+/* A persistent but non-blocking privacy choice, including on small screens. */
+html { scroll-padding-bottom: var(--analytics-clearance, 0px); }
+body { padding-bottom: var(--analytics-clearance, 0px); }
+.analytics-choice[hidden], .analytics-settings[hidden] { display: none; }
+.analytics-choice {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(calc(100% - 24px), 540px);
+  max-height: 42vh;
+  max-height: 42dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
+  color: var(--heading);
+  box-shadow: 0 8px 32px rgba(16, 47, 58, .2);
+}
+.analytics-choice p { margin: 0 0 10px; font-size: .9rem; line-height: 1.45; }
+.analytics-choice__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.analytics-choice button {
+  background: var(--card);
+  color: var(--heading);
+  border: 1px solid var(--primary);
+  border-radius: 9px;
+  padding: 8px 12px;
+  min-height: 44px;
+  font: inherit;
+  cursor: pointer;
+}
+.analytics-choice button:focus-visible, .analytics-settings:focus-visible { outline: 2px solid var(--primary-dark); outline-offset: 2px; }
+.analytics-settings {
+  background: none;
+  border: 0;
+  color: inherit;
+  padding: 10px;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}

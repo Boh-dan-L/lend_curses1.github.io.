@@ -7,10 +7,11 @@
   <meta name="description" content="Онлайн-консультація, індивідуальна реабілітація та програми вправ від фізичного терапевта Богдана Латиша.">
   <meta name="theme-color" content="#102F3A">
   <link rel="preload" href="./assets/bogdan-hero.webp" as="image">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=hub-analytics-2">
 </head>
 <body>
   <main class="hub-shell">
+
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero__glow hero__glow--one" aria-hidden="true"></div>
       <div class="hero__glow hero__glow--two" aria-hidden="true"></div>
@@ -21,7 +22,7 @@
 
       <div class="hero__content">
         <p class="eyebrow">Фізичний терапевт · онлайн</p>
-        <h1 id="hero-title">Богдан Латиш</h1>
+        <h1 tabindex="-1" id="hero-title">Богдан Латиш</h1>
         <p class="hero__lead">Допомагаю повернутися до руху та навантажень після травм, операцій і при тривалому болю.</p>
         <div class="hero__trust">
           <span>10+ років практики</span>
@@ -132,10 +133,21 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3.8 10.6c-1.2.5-1.2 1.2-.2 1.5l4.4 1.4 1.7 5.2c.2.7.1 1 .8 1 .5 0 .8-.2 1-.4l2.1-2 4.4 3.2c.8.4 1.4.2 1.6-.8L22 5.2c.3-1.1-.4-1.6-1-1.2zM9.4 13.1l8.7-5.5c.4-.3.8-.1.5.2l-7.2 6.5-.3 3.2-1.7-4.4z"></path></svg>
         </a>
       </nav>
+      <p class="footer__note" data-counter-note hidden>Окремо ми рахуємо загальну кількість переглядів і кліків без cookies та без передачі цих лічильників у Google Analytics.</p>
+      <button class="analytics-settings" type="button" data-analytics-settings hidden>Налаштування аналітики</button>
       <p class="footer__note">© <span id="year"></span> Bogdan Rehab</p>
     </footer>
   </main>
 
-  <script src="./script.js"></script>
+  <aside class="analytics-choice" data-analytics-notice hidden aria-label="Налаштування аналітики">
+    <p><strong>Дозволити аналітику?</strong> Google Analytics рахує перегляди цієї сторінки та переходи за її посиланнями. Без згоди Google Analytics не завантажується.</p>
+    <div class="analytics-choice__actions">
+      <button type="button" data-analytics-allow>Дозволити</button>
+      <button type="button" data-analytics-deny>Не дозволяти</button>
+    </div>
+  </aside>
+
+  <script src="./script.js?v=hub-analytics-2" defer></script>
+  <script src="./aggregate.js?v=1" data-endpoint="" defer></script>
 </body>
 </html>
