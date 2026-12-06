@@ -1,0 +1,32 @@
+const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict');
+const raw=fs.readFileSync(require('node:path').join(__dirname,'../docs/hub/script.js'),'utf8');
+function run(saved, active=true, uri='https://bogdancourse.pro/hub/?utm_source=tiktok&utm_medium=social&email=sample@example.invalid&fbclid=hidden') {
+ const button=()=>({fn:null,focus(){},addEventListener(k,f){this.fn=f}});
+ const allow=button(),deny=button(),settings=button(),notice={querySelector:s=>s==='[data-analytics-deny]'?deny:allow,hidden:true}, appended=[];
+ let onClick, reloads=0;
+ const window={location:{href:uri,reload(){reloads++}}};
+ const document={querySelectorAll:()=>[],getElementById:()=>({}),querySelector:s=>s==='[data-analytics-notice]'?notice:settings,addEventListener:(k,f)=>onClick=f,createElement:()=>({}),head:{append:t=>appended.push(t)}};
+ vm.runInNewContext(active?raw.replace("const hubContainer = ''","const hubContainer = 'GTM-TEST123'"):raw,{window,document,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},URL});
+ const click=key=>onClick({target:{closest:()=>({dataset:{link:key}})}});
+ return {window,allow,deny,settings,notice,appended,click,saved:()=>saved,reloads:()=>reloads};
+}
+let s=run(undefined);
+assert.equal(s.window.dataLayer,undefined);
+s.click('knee'); assert.equal(s.window.dataLayer,undefined);
+s.allow.fn(); s.allow.fn();
+assert.equal(s.appended.length,1);
+assert.equal(s.saved(),'yes');
+assert.equal(s.window.dataLayer[0][2].ad_personalization,'denied');
+assert.equal(s.window.dataLayer[2].hub_location,'https://bogdancourse.pro/hub/?utm_source=tiktok&utm_medium=social&utm_campaign=bio&utm_content=link_in_bio');
+s.click('knee'); s.click('instagram'); s.click('__proto__');
+assert.equal(s.window.dataLayer.length,4);
+assert.equal(JSON.stringify(s.window.dataLayer[3]),'{"event":"bio_link_click","route_id":"02"}');
+s.deny.fn(); s.click('foot');
+assert.equal(s.saved(),'no'); assert.equal(s.reloads(),1); assert.equal(s.window.dataLayer.length,5);
+s=run('no'); assert.equal(s.window.dataLayer,undefined); assert.equal(s.notice.hidden,true);
+s=run('yes',false); assert.equal(s.appended.length,0);
+s=run('yes',true,'https://bogdancourse.pro/hub/?utm_source=ig&utm_medium=social&utm_campaign=not_an_allowed_value');
+assert.ok(s.window.dataLayer[2].hub_location.includes('utm_source=instagram'));
+s=run('yes',true,'https://bogdancourse.pro/hub/?utm_source=__proto__&utm_medium=social');
+assert.equal(s.window.dataLayer[2].hub_location,'https://bogdancourse.pro/hub/');
+console.log('Hub analytics tests passed');

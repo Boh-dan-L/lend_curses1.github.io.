@@ -20,14 +20,86 @@ document.querySelectorAll('[data-link]').forEach((el) => {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Простий dataLayer event для GTM, якщо dataLayer буде підключено на домені.
-document.addEventListener('click', (event) => {
-  const link = event.target.closest('[data-link]');
-  if (!link) return;
+// Separate analytics-only GTM container. Empty until the Preview checks pass.
+const hubContainer = '';
+const choiceKey = 'rehab-hub-analytics-v1';
+const notice = document.querySelector('[data-analytics-notice]');
+const settings = document.querySelector('[data-analytics-settings]');
+let enabled = false;
+
+const channels = Object.freeze({
+  ig: 'instagram',
+  instagram: 'instagram',
+  tiktok: 'tiktok'
+});
+function cleanPageLocation(input) {
+  const incoming = new URL(input);
+  const clean = new URL('/hub/', incoming.origin);
+  const channel = Object.hasOwn(channels, incoming.searchParams.get('utm_source'))
+    ? channels[incoming.searchParams.get('utm_source')] : '';
+  if (channel && incoming.searchParams.get('utm_medium') === 'social') {
+    clean.searchParams.set('utm_source', channel);
+    clean.searchParams.set('utm_medium', 'social');
+    clean.searchParams.set('utm_campaign', 'bio');
+    clean.searchParams.set('utm_content', 'link_in_bio');
+  }
+  return clean.href;
+}
+function queue() {
+  window.dataLayer.push(arguments);
+}
+function startMeasurement(containerId) {
+  if (enabled || !/^GTM-[A-Z0-9]{5,12}$/.test(containerId)) return;
+  enabled = true;
   window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'bio_link_click',
-    link_name: link.dataset.link,
-    link_url: link.href
+  queue('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied'
   });
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  window.dataLayer.push({event: 'hub_ready', hub_location: cleanPageLocation(window.location.href)});
+  const tag = document.createElement('script');
+  tag.async = true;
+  tag.referrerPolicy = 'strict-origin';
+  tag.src = 'https://www.googletagmanager.com/gtm.js?id=' + containerId;
+  document.head.append(tag);
+}
+function remember(value) {
+  try { localStorage.setItem(choiceKey, value); } catch (_) { /* Choice applies in this tab only. */ }
+}
+let choice;
+try { choice = localStorage.getItem(choiceKey); } catch (_) { /* Default is off. */ }
+if (notice && settings && /^GTM-[A-Z0-9]{5,12}$/.test(hubContainer)) {
+  settings.hidden = false;
+  notice.hidden = choice === 'yes' || choice === 'no';
+  if (choice === 'yes') startMeasurement(hubContainer);
+  settings.addEventListener('click', () => {
+    notice.hidden = false;
+    notice.querySelector('button').focus();
+  });
+  notice.querySelector('[data-analytics-allow]').addEventListener('click', () => {
+    remember('yes');
+    startMeasurement(hubContainer);
+    notice.hidden = true;
+    settings.focus();
+  });
+  notice.querySelector('[data-analytics-deny]').addEventListener('click', () => {
+    remember('no');
+    if (enabled) {
+      enabled = false;
+      queue('consent', 'update', {analytics_storage: 'denied'});
+      window.location.reload();
+    } else {
+      notice.hidden = true;
+      settings.focus();
+    }
+  });
+}
+const routeIds = Object.freeze({consultation:'01', knee:'02', foot:'03', neck:'04', back:'05', telegram:'06'});
+document.addEventListener('click', (event) => {
+  const id = event.target.closest('[data-link]')?.dataset.link;
+  if (!enabled || !Object.hasOwn(routeIds, id)) return;
+  window.dataLayer.push({event:'bio_link_click', route_id:routeIds[id]});
 });
