@@ -5,7 +5,7 @@
 const LINKS = {
   consultation: 'https://bogdancourse.pro/consultation/',
   knee: 'https://bogdan92.pro/',
-  foot: 'https://bogdancourse.pro/foot/',
+  foot: 'https://bohdan.pro/foot/',
   neck: 'https://bogdancourse.pro/neck/',
   back: 'https://secure.wayforpay.com/payment/saad85c75bb73',
   telegram: 'https://t.me/Bogdanrehab',
